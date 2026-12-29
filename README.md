@@ -101,7 +101,7 @@ Every run is recorded in `logs/flow_<date_time>/`. Make the figures and videos a
 
 ```bash
 # WSL (needs numpy and matplotlib)
-python3 scripts/tow_figs.py logs/flow_<date_time> --lang en
+python3 scripts/tow_figs.py logs/flow_<date_time> --lang ja
 ```
 
 ```powershell
@@ -121,10 +121,8 @@ C:\isaacsim\python.bat scripts\render_model.py
 ```
 
 ```bash
-python3 scripts/build_tow_deck.py --log logs/flow_<date_time> --lang en
+python3 scripts/build_tow_deck.py --log logs/flow_<date_time> --lang ja
 ```
-
-Use `--lang ja` for Japanese figures and slides.
 
 To change the routes or cart positions, edit `routes.py` and `layout.py`, then check for collisions before running.
 
