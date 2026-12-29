@@ -1,93 +1,93 @@
 # Airport_Robot
 
-TriOrb BASE で空港貨物倉庫のカゴ車を搬送する「A方式（全輪リフト牽引式）」のシミュレーションです。
-Windows の Isaac Sim で倉庫とロボットを動かし、WSL2 の ROS 2 から TriOrb の API で操作します。
+A simulation of the "A-method" (all-wheel lift towing), in which a TriOrb BASE moves cage carts in an airport cargo warehouse.
+Isaac Sim on Windows runs the warehouse and the robot. ROS 2 in WSL2 controls the robot through the TriOrb API.
 
-TriOrb BASE が、走行モーターのないリフト台車をカゴ車の下へ後退で入れ、カゴ車を持ち上げ、台車ごと牽引します。
-1台で次の5つの搬送を続けて行います。
+The TriOrb BASE backs a lift dolly, which has no drive motor, under a cage cart. The dolly lifts the cart, and the TriOrb tows both together.
+One robot does these five transports in a row.
 
-| 順 | 区間 |
+| No. | Route |
 |---|---|
-| 1 | 荷下ろし場 → ベルトコンベア投入口 |
-| 2 | ベルトコンベア投入口 → 荷下ろし場（空のカゴ車） |
-| 3 | X線出口 → 保管場 |
-| 4 | 保管場 → ULD組み付け場 |
-| 5 | ULD組み付け場 → 荷下ろし場（空のカゴ車） |
+| 1 | Unloading area → belt-conveyor infeed |
+| 2 | Belt-conveyor infeed → unloading area (empty cart) |
+| 3 | X-ray exit → storage |
+| 4 | Storage → ULD build-up station |
+| 5 | ULD build-up station → unloading area (empty cart) |
 
-## 必要なもの
+## Requirements
 
-- Windows 11、Isaac Sim 6.2（`C:\isaacsim` に置いた場合の手順です。違う場所なら `scripts/run_isaac_sim.bat` の `ISAAC_ROOT` を変えてください）
-- WSL2 の Ubuntu 22.04、ROS 2 Humble
+- Windows 11 and Isaac Sim 6.2. The steps below assume it is installed in `C:\isaacsim`. If it is somewhere else, change `ISAAC_ROOT` in `scripts/run_isaac_sim.bat`.
+- Ubuntu 22.04 on WSL2 with ROS 2 Humble
 
-WSL から `127.0.0.1` で Windows 側に接続できる必要があります（WSL の mirrored ネットワークで確認）。
+WSL must be able to reach the Windows side at `127.0.0.1` (tested with WSL mirrored networking).
 
-## 動かし方
+## How to run
 
-1. Windows で Isaac Sim 側を起動します。画面が開き、ROS 側の接続を待ちます。
+1. Start Isaac Sim on Windows. A window opens and waits for the ROS side to connect.
 
    ```powershell
    .\scripts\run_isaac_sim.bat
    ```
 
-2. WSL2 で ROS 側を起動します。初回は自動でビルドします。
+2. Start the ROS side in WSL2. The first run builds the workspace automatically.
 
    ```bash
    ./scripts/run_ros_wsl.sh
    ```
 
-シミュレーション時間で約15分で、5つの搬送が終わります。
+The five transports take about 15 minutes of simulation time.
 
-### オプション
+### Options
 
-| 起動するもの | オプション | 内容 |
+| Command | Option | What it does |
 |---|---|---|
-| `run_isaac_sim.bat` | `--headless` | 画面なしで実行 |
-| | `--selftest` | ROS なしで全搬送を実行し、`selftest_report.txt` に結果を書く |
-| | `--max-time 600` | シミュレーション時間600秒で終了 |
-| | `--port 24200` | 通信ポートを変える（ROS 側は `isaac_port:=24200`） |
-| | `--roof` | 屋根を表示 |
-| `run_ros_wsl.sh` | `mission:=false` | 搬送を自動で始めず、自分で API を操作する |
-| | `rviz:=false` | RViz を起動しない |
+| `run_isaac_sim.bat` | `--headless` | Run without a window |
+| | `--selftest` | Run all transports without ROS and write the result to `selftest_report.txt` |
+| | `--max-time 600` | Stop after 600 seconds of simulation time |
+| | `--port 24200` | Change the connection port (use `isaac_port:=24200` on the ROS side) |
+| | `--roof` | Show the roof |
+| `run_ros_wsl.sh` | `mission:=false` | Do not start the transports, so you can use the API yourself |
+| | `rviz:=false` | Do not start RViz |
 
-## 構成
+## Structure
 
-| 場所 | 内容 |
+| Path | Contents |
 |---|---|
-| `isaac/triorb_sim.py` | シミュレーション本体 |
-| `isaac/layout.py` | 倉庫の配置と寸法 |
-| `isaac/models.py`, `meshkit.py`, `scene_builder.py` | 設備とカゴ車の形、シーンの組み立て |
-| `isaac/triorb_body.py` | TriOrb 本体の形 |
-| `isaac/official_model.py`, `towed_dolly.py` | リフト台車のモデルの読み込みと、牽引される台車の物理 |
-| `assets/official_model/urdf` | リフト台車の3Dモデル|
-| `isaac/replay_tow.py` | 走行記録から3D動画を作る |
-| `ros2_ws/src/triorb_sim_bridge` | ROS 2 ノード（下の表） |
-| `ros2_ws/src/TriOrb-ROS2-Types` | TriOrb 公式の ROS 2 型 |
-| `scripts/check_routes.py` | 経路が壁、設備、ほかのカゴ車に当たらないかを調べる |
-| `scripts/tow_figs.py`, `plot_flow.py`, `compose_videos.py`, `render_*.py` | 走行記録から図、画像、動画を作る |
-| `scripts/build_tow_deck.py` | 図、画像、動画から PPT を作る |
-| `scripts/build_flow_deck.py`, `build_model_slide.py` | 以前の版（連結部を固定）の PPT 用。`build_flow_deck.py` の部品は `build_tow_deck.py` も使う |
-| `scripts/test_*.py`, `plan_preview.py`, `dump_plan.py` | 台車の後退や経路の試験 |
+| `isaac/triorb_sim.py` | Main simulation program |
+| `isaac/layout.py` | Warehouse layout and dimensions |
+| `isaac/models.py`, `meshkit.py`, `scene_builder.py` | Shapes of the equipment and cage carts, and scene building |
+| `isaac/triorb_body.py` | Shape of the TriOrb body |
+| `isaac/official_model.py`, `towed_dolly.py` | Loading of the lift dolly model, and physics of the towed dolly |
+| `assets/official_model/urdf` | 3D model of the lift dolly |
+| `isaac/replay_tow.py` | Makes 3D videos from a recorded run |
+| `ros2_ws/src/triorb_sim_bridge` | ROS 2 nodes (see the next table) |
+| `ros2_ws/src/TriOrb-ROS2-Types` | Official TriOrb ROS 2 types |
+| `scripts/check_routes.py` | Checks that the routes do not hit walls, equipment or other cage carts |
+| `scripts/tow_figs.py`, `plot_flow.py`, `compose_videos.py`, `render_*.py` | Make figures, pictures and videos |
+| `scripts/build_tow_deck.py` | Makes the PowerPoint file from the figures, pictures and videos |
+| `scripts/build_flow_deck.py`, `build_model_slide.py` | PowerPoint scripts for the earlier version with a rigid hitch. `build_tow_deck.py` also uses parts of `build_flow_deck.py` |
+| `scripts/test_*.py`, `plan_preview.py`, `dump_plan.py` | Tests of dolly reversing and of the routes |
 
-| ROS 2 ノード | 役割 |
+| ROS 2 node | Role |
 |---|---|
-| `isaac_link` | Isaac Sim と ROS 2 を TCP でつなぐ |
-| `api_emulator` | 実機の TriOrb の代わりに API を受け付ける |
-| `a_method_mission` | 5つの搬送を順に実行する。手順は `routes.py`、台車を考えた経路計算は `tow_planner.py` |
+| `isaac_link` | Connects Isaac Sim and ROS 2 over TCP |
+| `api_emulator` | Accepts TriOrb API commands in place of the real robot |
+| `a_method_mission` | Runs the five transports in order. The steps are in `routes.py`. Path planning that takes the dolly into account is in `tow_planner.py` |
 
-## 主なトピック
+## Main topics
 
-名前の先頭に `/triorb01` が付きます。
+All names start with `/triorb01`.
 
-| 向き | トピック | 型 | 内容 |
+| Direction | Topic | Type | Content |
 |---|---|---|---|
-| 指令 | `drive/run_vel` | `triorb_drive_interface/TriorbRunVel3` | 速度指令（牽引走行はすべてこれ） |
-| 指令 | `drive/run_lifter` | `std_msgs/String` | `up` / `down` |
-| 指令 | `drive/wakeup` | `std_msgs/Empty` | モーター起動 |
-| 配信 | `vslam/robot_pose` | `triorb_drive_interface/TriorbPos3` | 位置（毎秒10回） |
-| 配信 | `robot/status` | `triorb_static_interface/RobotStatus` | 状態（毎秒2回） |
-| 配信 | `lifter/result` | `std_msgs/String` | リフトの完了 |
+| Command | `drive/run_vel` | `triorb_drive_interface/TriorbRunVel3` | Velocity command (used for all towing) |
+| Command | `drive/run_lifter` | `std_msgs/String` | `up` / `down` |
+| Command | `drive/wakeup` | `std_msgs/Empty` | Motor on |
+| Published | `vslam/robot_pose` | `triorb_drive_interface/TriorbPos3` | Position (10 per second) |
+| Published | `robot/status` | `triorb_static_interface/RobotStatus` | Robot state (2 per second) |
+| Published | `lifter/result` | `std_msgs/String` | Lift finished |
 
-手動で動かす例（ROS 側を `mission:=false` で起動したあと、別の WSL の画面で）
+To drive the robot by hand, start the ROS side with `mission:=false`, then run this in another WSL terminal:
 
 ```bash
 source /opt/ros/humble/setup.bash && source ros2_ws/install/setup.bash
@@ -95,63 +95,65 @@ ros2 topic pub -1 /triorb01/drive/wakeup std_msgs/msg/Empty
 ros2 topic pub -r 10 /triorb01/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
 ```
 
-## 走行記録と図
+## Run records and figures
 
-走行のたびに `logs/flow_<日時>/` に記録が残ります。図と動画は次の手順で作ります。
+Every run is recorded in `logs/flow_<date_time>/`. Make the figures and videos as follows.
 
 ```bash
-# WSL（numpy、matplotlib が必要）
-python3 scripts/tow_figs.py logs/flow_<日時> --lang ja
+# WSL (needs numpy and matplotlib)
+python3 scripts/tow_figs.py logs/flow_<date_time> --lang en
 ```
 
 ```powershell
-# Windows（ffmpeg が必要）
-C:\isaacsim\python.bat isaac\replay_tow.py --log logs\flow_<日時> --out logs\replay_tow
+# Windows (needs ffmpeg)
+C:\isaacsim\python.bat isaac\replay_tow.py --log logs\flow_<date_time> --out logs\replay_tow
 ```
 
 ```bash
-# WSL（地図と時刻を重ねる）
-python3 scripts/compose_videos.py logs/flow_<日時> logs/replay_tow --out docs/videos_official
+# WSL (adds the map and the time to the videos)
+python3 scripts/compose_videos.py logs/flow_<date_time> logs/replay_tow --out docs/videos_official
 ```
 
-PPT は、上の図と動画に加えてモデルの画像を作ってから出力します（python-pptx が必要）。
+To make the PowerPoint file, make the figures and videos above, then the model pictures, then the file itself (needs python-pptx).
 
 ```powershell
 C:\isaacsim\python.bat scripts\render_model.py
 ```
 
 ```bash
-python3 scripts/build_tow_deck.py --log logs/flow_<日時> --lang ja
+python3 scripts/build_tow_deck.py --log logs/flow_<date_time> --lang en
 ```
 
-経路や置き場を変えるときは `routes.py` と `layout.py` を編集し、先に干渉を確認してください。
+Use `--lang ja` for Japanese figures and slides.
+
+To change the routes or cart positions, edit `routes.py` and `layout.py`, then check for collisions before running.
 
 ```powershell
 C:\isaacsim\python.bat scripts\check_routes.py
 ```
 
-## 結果（2026-12-29）
+## Results (2026-12-29)
 
-ROS 2 経由の通し走行で、5つの搬送をすべて完了しました。
+All five transports finished in one run through ROS 2.
 
-| 項目 | 値 |
+| Item | Value |
 |---|---|
-| 所要時間、走行距離 | 14.6 分、254 m（うち後退 32 m） |
-| カゴ車を下ろした位置のずれ | 最大 10 mm |
-| 連結部の角度 | 最大 20°（設計の範囲は ±25°） |
-| 壁、設備、ほかのカゴ車との最小のすき間 | 25 cm |
+| Time and distance | 14.6 minutes, 254 m (32 m of it in reverse) |
+| Position error when a cart is put down | 10 mm at most |
+| Hitch angle | 20° at most (design range ±25°) |
+| Smallest gap to walls, equipment and other carts | 25 cm |
 
-## 仮定と未確認の点
+## Assumptions and open points
 
-- **TriOrb の形**：公開されている CAD がないため、公表寸法と公式の製品画像から作った再現です。前後の長さと走行中心は推定です。
-- **台車の後ろ2輪**：直進方向に固定しています。設計モデルは4輪とも自在キャスターですが、そのまま後退させると台車が横へ流れます。`towed_dolly.py` の `PARAM["rear_lock"]` を 0 にすると4輪自在になります。
-- **カゴ車**：外形は 1,000 × 800 × 1,700 mm です。下面の高さ 150 mm とキャスターの位置は仮定で、実測していません。
-- **質量**：台車 40 kg、カゴ車 30 kg、荷物 60 kg は仮定です。
-- **位置**：誤差のない正確な値を使っています。カメラによる位置の誤差は入っていません。
-- **連結部の角度**：シミュレーションの値を直接読んでいます。実機ではピン部に角度センサが必要です。
-- **後退中の障害物**：後方の障害物検知はありません。
-- **倉庫の寸法と置き場**：平面図からの見積もりで、仮置きの位置を含みます。
+- **TriOrb shape**: No CAD model is published, so the shape is a reconstruction from published dimensions and official product pictures. The length and the drive centre are estimates.
+- **Rear dolly wheels**: The two rear wheels are held straight. In the design model all four are free casters, but then the dolly drifts sideways when it is pushed back. Set `PARAM["rear_lock"]` in `towed_dolly.py` to 0 for four free casters.
+- **Cage cart**: The outer size is 1,000 × 800 × 1,700 mm. The 150 mm underside height and the caster positions are assumptions and have not been measured.
+- **Mass**: Dolly 40 kg, cage cart 30 kg and cargo 60 kg are assumptions.
+- **Position**: The simulation uses exact positions. Camera position error is not included.
+- **Hitch angle**: It is read directly from the simulation. The real robot needs an angle sensor at the pin.
+- **Obstacles behind**: Obstacles are not detected while reversing.
+- **Warehouse dimensions and cart positions**: These are estimated from a floor plan, and some positions are provisional.
 
-## 第三者のコード
+## Third-party code
 
-`ros2_ws/src/TriOrb-ROS2-Types` は [TriOrb-Inc/TriOrb-ROS2-Types](https://github.com/TriOrb-Inc/TriOrb-ROS2-Types)（コミット `ce8845a`、Apache License 2.0）のコピーです。ライセンスは同じフォルダの `LICENSE` にあります。
+`ros2_ws/src/TriOrb-ROS2-Types` is a copy of [TriOrb-Inc/TriOrb-ROS2-Types](https://github.com/TriOrb-Inc/TriOrb-ROS2-Types) (commit `ce8845a`, Apache License 2.0). The license is in `LICENSE` in that folder.
