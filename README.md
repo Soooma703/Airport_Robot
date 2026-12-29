@@ -58,7 +58,7 @@ WSL から `127.0.0.1` で Windows 側に接続できる必要があります（
 | `isaac/models.py`, `meshkit.py`, `scene_builder.py` | 設備とカゴ車の形、シーンの組み立て |
 | `isaac/triorb_body.py` | TriOrb 本体の形 |
 | `isaac/official_model.py`, `towed_dolly.py` | リフト台車のモデルの読み込みと、牽引される台車の物理 |
-| `assets/official_model/urdf` | リフト台車の3Dモデル（URDF と STL。設計者の許可を得て掲載） |
+| `assets/official_model/urdf` | リフト台車の3Dモデル|
 | `isaac/replay_tow.py` | 走行記録から3D動画を作る |
 | `ros2_ws/src/triorb_sim_bridge` | ROS 2 ノード（下の表） |
 | `ros2_ws/src/TriOrb-ROS2-Types` | TriOrb 公式の ROS 2 型 |
