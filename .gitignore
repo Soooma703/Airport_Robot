@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+logs/
+usd/
+docs/
+*.elf
+*.npz
+selftest_report.txt
+# design CAD of the lift dolly: not published here, see README.md
+assets/official_model/urdf/
