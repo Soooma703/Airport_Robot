@@ -18,7 +18,6 @@ TriOrb BASE が、走行モーターのないリフト台車をカゴ車の下�
 
 - Windows 11、Isaac Sim 6.2（`C:\isaacsim` に置いた場合の手順です。違う場所なら `scripts/run_isaac_sim.bat` の `ISAAC_ROOT` を変えてください）
 - WSL2 の Ubuntu 22.04、ROS 2 Humble
-- リフト台車の3Dモデル（URDF と STL）。**このリポジトリには入っていません。** 設計データを受け取り、`assets/official_model/urdf/` に `TriOrb_CageHidden.urdf` と、そこから参照される STL ファイルを置いてください。ないと Isaac Sim 側は起動しません。
 
 WSL から `127.0.0.1` で Windows 側に接続できる必要があります（WSL の mirrored ネットワークで確認）。
 
@@ -59,11 +58,14 @@ WSL から `127.0.0.1` で Windows 側に接続できる必要があります（
 | `isaac/models.py`, `meshkit.py`, `scene_builder.py` | 設備とカゴ車の形、シーンの組み立て |
 | `isaac/triorb_body.py` | TriOrb 本体の形 |
 | `isaac/official_model.py`, `towed_dolly.py` | リフト台車のモデルの読み込みと、牽引される台車の物理 |
+| `assets/official_model/urdf` | リフト台車の3Dモデル（URDF と STL。設計者の許可を得て掲載） |
 | `isaac/replay_tow.py` | 走行記録から3D動画を作る |
 | `ros2_ws/src/triorb_sim_bridge` | ROS 2 ノード（下の表） |
 | `ros2_ws/src/TriOrb-ROS2-Types` | TriOrb 公式の ROS 2 型 |
 | `scripts/check_routes.py` | 経路が壁、設備、ほかのカゴ車に当たらないかを調べる |
 | `scripts/tow_figs.py`, `plot_flow.py`, `compose_videos.py`, `render_*.py` | 走行記録から図、画像、動画を作る |
+| `scripts/build_tow_deck.py` | 図、画像、動画から PPT を作る |
+| `scripts/build_flow_deck.py`, `build_model_slide.py` | 以前の版（連結部を固定）の PPT 用。`build_flow_deck.py` の部品は `build_tow_deck.py` も使う |
 | `scripts/test_*.py`, `plan_preview.py`, `dump_plan.py` | 台車の後退や経路の試験 |
 
 | ROS 2 ノード | 役割 |
@@ -110,6 +112,16 @@ C:\isaacsim\python.bat isaac\replay_tow.py --log logs\flow_<日時> --out logs\r
 ```bash
 # WSL（地図と時刻を重ねる）
 python3 scripts/compose_videos.py logs/flow_<日時> logs/replay_tow --out docs/videos_official
+```
+
+PPT は、上の図と動画に加えてモデルの画像を作ってから出力します（python-pptx が必要）。
+
+```powershell
+C:\isaacsim\python.bat scripts\render_model.py
+```
+
+```bash
+python3 scripts/build_tow_deck.py --log logs/flow_<日時> --lang ja
 ```
 
 経路や置き場を変えるときは `routes.py` と `layout.py` を編集し、先に干渉を確認してください。

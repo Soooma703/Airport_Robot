@@ -10,5 +10,3 @@ docs/
 *.elf
 *.npz
 selftest_report.txt
-# design CAD of the lift dolly: not published here, see README.md
-assets/official_model/urdf/
